@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+:root {
+  --mdk-canvas: #faf7f2;
+  --mdk-surface: #ffffff;
+  --mdk-surface-soft: #f4f1eb;
+  --mdk-ink: #1d3557;
+  --mdk-ink-muted: #556677;
+  --mdk-accent: #5e7f69;
+  --mdk-accent-hover: #4d6b57;
+  --mdk-accent-soft: #edf4ef;
+  --mdk-border: #e5e0d8;
+  --mdk-gold: #d9a036;
+  --mdk-gold-soft: #fbf6e6;
+  --mdk-peach-soft: #fdf2eb;
+  --mdk-peach-border: #ecd7c6;
+  --mdk-sky-soft: #edf4f8;
+  --mdk-sky-border: #c9dce7;
+  --mdk-sage-border: #c7d9cd;
+  --mdk-rose-soft: #fbf0f0;
+  --mdk-rose-border: #e8cdcd;
+}
+
+/* Calm sensory-friendly mode */
+html.calm-mode {
+  --mdk-canvas: #f3f1ec;
+  --mdk-surface: #faf9f6;
+  --mdk-surface-soft: #ece9e2;
+  --mdk-ink: #243447;
+  --mdk-ink-muted: #5c6873;
+  --mdk-accent: #688071;
+  --mdk-accent-hover: #566b5e;
+  --mdk-border: #dcd8cf;
+}
+
+/* High-contrast clarity mode */
+html.high-contrast {
+  --mdk-canvas: #ffffff;
+  --mdk-surface: #ffffff;
+  --mdk-surface-soft: #f0f2f5;
+  --mdk-ink: #0f1f33;
+  --mdk-ink-muted: #2c3e50;
+  --mdk-accent: #1d4e3b;
+  --mdk-accent-hover: #14382b;
+  --mdk-accent-soft: #e2f2eb;
+  --mdk-border: #7a8899;
+}
+
+html {
+  font-family: "Readex Pro", "Tajawal", system-ui, -apple-system, sans-serif;
+  background-color: var(--mdk-canvas);
+  color: var(--mdk-ink);
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--mdk-canvas);
+  color: var(--mdk-ink);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: "Tajawal", "Readex Pro", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle logo blend onto warm cream canvas */
+.madarek-logo-blend {
+  mix-blend-mode: multiply;
+}
+
+html.high-contrast .madarek-logo-blend {
+  mix-blend-mode: normal;
+}
+
+/* Smooth 3D flashcard & memory flip */
+.flip-stage {
+  perspective: 1100px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Calm breathing animation */
+@keyframes calm-breathe {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+.animate-calm-breathe {
+  animation: calm-breathe 8s ease-in-out infinite;
+}
+
+/* Gentle tactile settling animation */
+@keyframes soft-pop {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-soft-pop {
+  animation: soft-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Respect reduced motion and calm mode */
+html.reduce-motion *,
+html.calm-mode * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.12s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
+/* Accessible focus outlines */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--mdk-accent);
+  outline-offset: 2px;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(29, 53, 87, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 53, 87, 0.28);
+}
+
+/* Safe area padding for mobile bottom bar */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

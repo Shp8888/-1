@@ -1,0 +1,6 @@
+{
+  "name": "مدارك - Madarek",
+  "description": "تطبيق تعليمي تفاعلي وتكيفي باللغة العربية للأطفال من عمر 4 إلى 11 سنة مع ألعاب ذكية وتلميحات تدريجية ووضع هادئ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
