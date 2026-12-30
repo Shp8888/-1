@@ -55,7 +55,7 @@ export function DesktopSidebar({
   const activeKey =
     currentScreen === 'worldDetail'
       ? 'worlds'
-      : currentScreen === 'gameSession'
+      : currentScreen === 'gameSession' || currentScreen === 'appleAdaptive'
         ? 'games'
         : currentScreen;
 

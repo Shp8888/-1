@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { ActivityResultRecord } from '../contracts/teamContracts';
 import { BADGES } from '../data/badgesData';
+import { clearActivityResults } from '../services/activityResultService';
 import type {
   ChildProfile,
   LearningWorldId,
@@ -297,9 +299,43 @@ export function useMadarekStore() {
 
   const clearNewlyUnlockedBadge = useCallback(() => setNewlyUnlockedBadge(null), []);
 
+  const recordAdaptiveResult = useCallback(
+    (record: ActivityResultRecord) => {
+      const durationSec = Math.max(1, Math.round(record.response_time_ms / 1000));
+      recordSkillAttempt(
+        record.world_id,
+        record.skill_key,
+        record.skill_label,
+        record.wrong_attempts === 0,
+        record.hints_used,
+        record.final_mode === 'drag_and_drop' ? 'tactile' : 'visual',
+        record.switched_automatically ? 4 : record.hints_used > 0 ? 2 : 1
+      );
+      recordSessionComplete({
+        id: record.activity_id,
+        dateIso: record.completed_at,
+        worldId: record.world_id,
+        gameType: record.final_mode === 'drag_and_drop' ? 'match' : 'choice',
+        gameTitle:
+          record.final_mode === 'drag_and_drop'
+            ? 'العد بالتفاحات ← السحب والإفلات (5←6)'
+            : 'العد البصري بالتفاحات (5)',
+        totalQuestions: 1,
+        correctCount: record.correct_count,
+        wrongCount: record.wrong_attempts,
+        durationSec,
+        hintsTriggered: record.hints_used,
+        maxHintStage: record.switched_automatically ? 4 : Math.max(1, record.hints_used + 1),
+        starsEarned: 3,
+      });
+    },
+    [recordSkillAttempt, recordSessionComplete]
+  );
+
   const resetAllData = useCallback(() => {
     setProfile(DEFAULT_PROFILE);
     setStats(DEFAULT_STATS);
+    clearActivityResults();
     try {
       window.localStorage.removeItem(STORAGE_KEY_PROFILE);
       window.localStorage.removeItem(STORAGE_KEY_STATS);
@@ -322,6 +358,7 @@ export function useMadarekStore() {
     visitWorld,
     recordSkillAttempt,
     recordSessionComplete,
+    recordAdaptiveResult,
     recordExperimentComplete,
     recordColoringComplete,
     recordCalmBreak,

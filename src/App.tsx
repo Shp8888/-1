@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Award, X } from 'lucide-react';
+import { AppleAdaptiveActivity } from './components/AppleAdaptiveActivity';
 import { GameSessionRunner } from './components/GameSessionRunner';
 import { GamesHubScreen } from './components/GamesHubScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -25,6 +26,7 @@ export default function App() {
     visitWorld,
     recordSkillAttempt,
     recordSessionComplete,
+    recordAdaptiveResult,
     recordExperimentComplete,
     recordColoringComplete,
     recordCalmBreak,
@@ -104,8 +106,17 @@ export default function App() {
               overallProgress={overallProgress}
               onNavigate={navigate}
               onOpenWorld={openWorld}
-              onStartQuickPlay={() => startGame(profile.focusWorlds[0] || 'letters', 'choice')}
+              onStartQuickPlay={() => navigate('appleAdaptive')}
               onOpenBreak={openBreak}
+            />
+          )}
+
+          {screen === 'appleAdaptive' && (
+            <AppleAdaptiveActivity
+              profile={profile}
+              onExit={() => navigate('home')}
+              onOpenBreak={openBreak}
+              onResultSaved={recordAdaptiveResult}
             />
           )}
 
@@ -130,7 +141,10 @@ export default function App() {
           )}
 
           {screen === 'games' && (
-            <GamesHubScreen onStartGame={startGame} />
+            <GamesHubScreen
+              onStartGame={startGame}
+              onOpenAppleActivity={() => navigate('appleAdaptive')}
+            />
           )}
 
           {screen === 'gameSession' && (

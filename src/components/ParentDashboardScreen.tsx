@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Lock, ShieldCheck, Unlock } from 'lucide-react';
 import { WORLDS } from '../data/worldsData';
+import { formatSwitchReasonArabic } from '../engine/adaptiveActivityEngine';
+import { loadActivityResults } from '../services/activityResultService';
 import type { ChildProfile, MadarekStoreStats } from '../types/madarek';
 
 interface ParentDashboardScreenProps {
@@ -283,6 +285,61 @@ export function ParentDashboardScreen({ profile, stats }: ParentDashboardScreenP
           </div>
         </section>
       </div>
+
+      {/* Saved Activity Results Handoff Log (Programmer 2 -> Programmer 3 / Supabase schema) */}
+      <section className="rounded-3xl bg-[var(--mdk-surface)] border border-[var(--mdk-border)] p-5 sm:p-6 space-y-3">
+        <div className="space-y-0.5">
+          <h2 className="font-display text-lg font-bold text-[var(--mdk-ink)]">
+            سجل أنشطة التكيّف (العد بالتفاحات ← السحب والإفلات)
+          </h2>
+          <p className="text-xs text-[var(--mdk-ink-muted)]">
+            يعرض المحاولات الفعلية ووقت الاستجابة وسبب التحويل بين الشاشتين 5 و6 (جاهز للربط بجدول activity_results في Supabase).
+          </p>
+        </div>
+
+        {(() => {
+          const results = loadActivityResults();
+          if (results.length === 0) {
+            return (
+              <p className="text-xs text-[var(--mdk-ink-muted)] py-2">
+                لم يتم تسجيل نتائج من نشاط العد بالتفاحات بعد — جرّب النشاط من الرئيسية لتظهر السجلات هنا.
+              </p>
+            );
+          }
+          return (
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--mdk-border)] text-[var(--mdk-ink-muted)]">
+                    <th className="py-2.5 pl-3 font-bold">الرقم</th>
+                    <th className="py-2.5 pl-3 font-bold">الطريقة المستخدمة</th>
+                    <th className="py-2.5 pl-3 font-bold">سبب التحويل</th>
+                    <th className="py-2.5 pl-3 font-bold">المحاولات</th>
+                    <th className="py-2.5 pl-3 font-bold">الوقت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.slice(0, 8).map((r) => (
+                    <tr key={r.activity_id} className="border-b border-[var(--mdk-border)]/60">
+                      <td className="py-2.5 pl-3 font-bold tabular-nums">{r.target_number}</td>
+                      <td className="py-2.5 pl-3">
+                        {r.final_mode === 'drag_and_drop'
+                          ? 'عد بصري ← سحب وإفلات'
+                          : 'عد بصري فقط'}
+                      </td>
+                      <td className="py-2.5 pl-3">{formatSwitchReasonArabic(r.switch_reason)}</td>
+                      <td className="py-2.5 pl-3 tabular-nums">{r.attempts_count}</td>
+                      <td className="py-2.5 pl-3 tabular-nums">
+                        {Math.round(r.response_time_ms / 1000)} ث
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
+      </section>
 
       {/* Privacy Notice */}
       <div className="rounded-2xl bg-[var(--mdk-sky-soft)] border border-[var(--mdk-sky-border)] p-4 flex items-center gap-3 text-xs text-[var(--mdk-ink)]">

@@ -12,6 +12,7 @@ export type ScreenId =
   | 'worldDetail'
   | 'games'
   | 'gameSession'
+  | 'appleAdaptive'
   | 'rewards'
   | 'profile'
   | 'parentDashboard';

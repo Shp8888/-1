@@ -111,6 +111,30 @@ export function HomeScreen({
         </div>
       </section>
 
+      {/* Featured Programmer 2 Activity: Screen 5 (Apple Counting) -> Screen 6 (Drag & Drop) */}
+      <section className="rounded-3xl bg-[#FDF2EB] border border-[#ECD7C6] p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-4 text-center sm:text-right">
+          <div className="w-14 h-14 rounded-2xl bg-white/85 flex items-center justify-center text-3xl shrink-0">
+            🍎
+          </div>
+          <div className="space-y-0.5">
+            <h2 className="font-display text-lg font-bold text-[var(--mdk-ink)]">
+              نشاط العد بالتفاحات التكيفي (الشاشتين 5 و6)
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--mdk-ink-muted)]">
+              يبدأ بالعد البصري وينتقل تلقائياً إلى السحب والإفلات عند الحاجة، ثم يحفظ النتيجة.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('appleAdaptive')}
+          className="min-h-[48px] px-6 rounded-2xl bg-[var(--mdk-ink)] hover:opacity-90 text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          جرّب النشاط الآن
+        </button>
+      </section>
+
       {/* Quick Action Cards (exact buttons requested in brief!) */}
       <section className="space-y-3">
         <h2 className="font-display text-xl font-bold text-[var(--mdk-ink)]">

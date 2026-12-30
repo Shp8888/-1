@@ -5,9 +5,10 @@ import type { GameType, LearningWorldId } from '../types/madarek';
 
 interface GamesHubScreenProps {
   onStartGame: (worldId: LearningWorldId, gameType: GameType) => void;
+  onOpenAppleActivity: () => void;
 }
 
-export function GamesHubScreen({ onStartGame }: GamesHubScreenProps) {
+export function GamesHubScreen({ onStartGame, onOpenAppleActivity }: GamesHubScreenProps) {
   const [selectedWorld, setSelectedWorld] = useState<LearningWorldId>('letters');
 
   const availableGames = GAME_TYPES.filter(
@@ -24,6 +25,28 @@ export function GamesHubScreen({ onStartGame }: GamesHubScreenProps) {
           اختر العالم ثم اختر اللعبة التي تحبها — كل لعبة تتكيّف تلقائياً مع وتيرتك!
         </p>
       </header>
+
+      {/* Featured Screen 5 & 6 Apple Counting -> Drag & Drop */}
+      <button
+        type="button"
+        onClick={onOpenAppleActivity}
+        className="w-full rounded-3xl bg-[#FDF2EB] border-2 border-[#ECD7C6] p-5 text-right flex flex-col sm:flex-row items-center justify-between gap-4 hover:opacity-95 transition cursor-pointer"
+      >
+        <div className="flex items-center gap-4">
+          <span className="text-4xl leading-none">🍎</span>
+          <div className="space-y-0.5">
+            <div className="font-display text-xl font-bold text-[var(--mdk-ink)]">
+              العد بالتفاحات ← السحب والإفلات (النشاط التكيفي الرئيسي)
+            </div>
+            <p className="text-xs sm:text-sm text-[var(--mdk-ink-muted)]">
+              الشاشتين 5 و6: يراقب المحاولات والوقت ويتحوّل تلقائياً إلى السلة ويسجّل النتيجة للمبرمجة الثالثة.
+            </p>
+          </div>
+        </div>
+        <span className="min-h-[44px] px-5 rounded-2xl bg-[var(--mdk-accent)] text-white text-sm font-bold flex items-center whitespace-nowrap shrink-0">
+          ابدأ النشاط
+        </span>
+      </button>
 
       {/* World selector tabs */}
       <div className="flex flex-wrap gap-2">
