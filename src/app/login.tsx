@@ -1,21 +1,100 @@
 import { router } from 'expo-router';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDocFromServer } from 'firebase/firestore';
+import { useState } from 'react';
+import { auth, db } from '../firebase';
+
 import {
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (loading) return;
+
+    if (!email.trim() || !password) {
+      Alert.alert('تنبيه', 'يرجى إدخال البريد الإلكتروني وكلمة المرور');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const result = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+
+      const childRef = doc(
+        db,
+        'users',
+        result.user.uid,
+        'children',
+        'child_001'
+      );
+
+      const childSnap = await getDocFromServer(childRef);
+
+      if (childSnap.exists()) {
+        router.replace('/explore');
+      } else {
+        router.replace('/child-profile');
+      }
+
+    } catch (error: any) {
+      let message = 'تعذر تسجيل الدخول، حاول مرة أخرى';
+
+      switch (error.code) {
+        case 'auth/invalid-email':
+          message = 'البريد الإلكتروني غير صحيح';
+          break;
+
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+          message = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+          break;
+
+        case 'auth/network-request-failed':
+        case 'unavailable':
+          message = 'تحقق من الاتصال بالإنترنت';
+          break;
+
+        case 'auth/too-many-requests':
+          message = 'محاولات كثيرة، حاول لاحقًا';
+          break;
+
+        case 'permission-denied':
+          message = 'تعذر الوصول إلى ملف الطفل';
+          break;
+      }
+
+      Alert.alert('خطأ', message);
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
       >
         {/* زر الرجوع */}
         <TouchableOpacity
@@ -33,6 +112,7 @@ export default function LoginScreen() {
             style={styles.logo}
             resizeMode="contain"
           />
+
           <Text style={styles.slogan}>
             نتعلّم بطريقتنا، ونوسّع مداركنا
           </Text>
@@ -69,16 +149,19 @@ export default function LoginScreen() {
           </Text>
 
           <Text style={styles.label}>
-            رقم الجوال أو البريد الإلكتروني
+            البريد الإلكتروني
           </Text>
 
           <TextInput
             style={styles.input}
-            placeholder="05xxxxxxxx أو name@email.com"
+            placeholder="name@email.com"
             placeholderTextColor="#9299A8"
             autoCapitalize="none"
             autoCorrect={false}
+            keyboardType="email-address"
             textAlign="right"
+            value={email}
+            onChangeText={setEmail}
           />
 
           <Text style={styles.label}>كلمة المرور</Text>
@@ -89,14 +172,22 @@ export default function LoginScreen() {
             placeholderTextColor="#9299A8"
             secureTextEntry
             textAlign="right"
+            value={password}
+            onChangeText={setPassword}
           />
 
           <TouchableOpacity
-            style={styles.button}
-            onPress={() => router.push('/child-profile')}
+            style={[
+              styles.button,
+              loading && { opacity: 0.6 }
+            ]}
+            onPress={handleLogin}
             activeOpacity={0.8}
+            disabled={loading}
           >
-            <Text style={styles.buttonText}>تسجيل الدخول</Text>
+            <Text style={styles.buttonText}>
+              {loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول'}
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.footerContainer}>
@@ -117,6 +208,7 @@ export default function LoginScreen() {
           <View style={styles.waveFront} />
 
           <Text style={styles.leaf}>🌱</Text>
+
           <Text style={styles.bottomText}>
             لكل طفل مداركه .. وطريقته في التعلم
           </Text>
@@ -139,7 +231,6 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
 
-  // زر الرجوع
   backButton: {
     width: 42,
     height: 42,
@@ -173,7 +264,6 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 
-  // مشهد الطفل
   childScene: {
     height: 195,
     position: 'relative',
@@ -287,7 +377,6 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
 
-  // البطاقة
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 27,
@@ -363,7 +452,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-  // المشهد السفلي
   bottomScene: {
     height: 130,
     marginHorizontal: -24,

@@ -1,5 +1,14 @@
+
 import { router } from 'expo-router';
 import {
+  createUserWithEmailAndPassword,
+  updateProfile,
+} from 'firebase/auth';
+import { useState } from 'react';
+import { auth } from '../firebase';
+
+import {
+  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +22,81 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SignupScreen() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSignup = async () => {
+    if (loading) return;
+
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+      Alert.alert('تنبيه', 'يرجى تعبئة جميع الحقول');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      Alert.alert('تنبيه', 'يرجى إدخال بريد إلكتروني صحيح');
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert('تنبيه', 'كلمة المرور يجب ألا تقل عن 6 أحرف');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert('تنبيه', 'كلمتا المرور غير متطابقتين');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+
+      try {
+        await updateProfile(userCredential.user, {
+          displayName: name.trim(),
+        });
+      } catch {
+        Alert.alert('تنبيه', 'تم إنشاء الحساب، لكن تعذر حفظ الاسم');
+      }
+
+      router.replace('/child-profile');
+
+    } catch (error: any) {
+      let message = 'تعذر إنشاء الحساب، حاولي مرة أخرى';
+
+      switch (error.code) {
+        case 'auth/email-already-in-use':
+          message = 'البريد الإلكتروني مستخدم بالفعل';
+          break;
+        case 'auth/invalid-email':
+          message = 'البريد الإلكتروني غير صحيح';
+          break;
+        case 'auth/weak-password':
+          message = 'كلمة المرور ضعيفة';
+          break;
+        case 'auth/network-request-failed':
+          message = 'تحققي من الاتصال بالإنترنت';
+          break;
+        case 'auth/operation-not-allowed':
+          message = 'طريقة التسجيل غير مفعلة في Firebase';
+          break;
+      }
+
+      Alert.alert('خطأ', message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -41,6 +125,7 @@ export default function SignupScreen() {
 
           <View style={styles.card}>
             <Text style={styles.title}>إنشاء حساب جديد</Text>
+
             <Text style={styles.description}>
               انضم إلى مدارك وابدأ رحلة تعلّم ممتعة لطفلك 🌱
             </Text>
@@ -51,18 +136,21 @@ export default function SignupScreen() {
               placeholder="اكتب الاسم الكامل"
               placeholderTextColor="#A3A6AE"
               textAlign="right"
+              value={name}
+              onChangeText={setName}
             />
 
-            <Text style={styles.label}>
-              رقم الجوال أو البريد الإلكتروني
-            </Text>
+            <Text style={styles.label}>البريد الإلكتروني</Text>
             <TextInput
               style={styles.input}
-              placeholder="05xxxxxxxx أو name@email.com"
+              placeholder="name@email.com"
               placeholderTextColor="#A3A6AE"
               autoCapitalize="none"
               autoCorrect={false}
+              keyboardType="email-address"
               textAlign="right"
+              value={email}
+              onChangeText={setEmail}
             />
 
             <Text style={styles.label}>كلمة المرور</Text>
@@ -72,6 +160,8 @@ export default function SignupScreen() {
               placeholderTextColor="#A3A6AE"
               secureTextEntry
               textAlign="right"
+              value={password}
+              onChangeText={setPassword}
             />
 
             <Text style={styles.label}>تأكيد كلمة المرور</Text>
@@ -81,14 +171,19 @@ export default function SignupScreen() {
               placeholderTextColor="#A3A6AE"
               secureTextEntry
               textAlign="right"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
             />
 
             <TouchableOpacity
-              style={styles.button}
+              style={[styles.button, loading && { opacity: 0.6 }]}
               activeOpacity={0.85}
-              onPress={() => router.push('/child-profile')}
+              onPress={handleSignup}
+              disabled={loading}
             >
-              <Text style={styles.buttonText}>إنشاء حساب</Text>
+              <Text style={styles.buttonText}>
+                {loading ? 'جارٍ إنشاء الحساب...' : 'إنشاء حساب'}
+              </Text>
               <Text style={styles.buttonArrow}>←</Text>
             </TouchableOpacity>
 
@@ -96,7 +191,8 @@ export default function SignupScreen() {
               <Text style={styles.footer}>
                 لديك حساب بالفعل؟
               </Text>
-              <TouchableOpacity onPress={() => router.replace('/')}>
+
+              <TouchableOpacity onPress={() => router.replace('/login')}>
                 <Text style={styles.link}> سجّل الدخول</Text>
               </TouchableOpacity>
             </View>

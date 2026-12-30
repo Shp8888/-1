@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -12,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
+import { auth, db } from '../firebase';
 
 const ages = ['5', '6', '7', '8', '9', '10', '11'];
 const stages = ['تمهيدي', 'ابتدائي', 'غير محدد'];
@@ -93,6 +96,119 @@ export default function ChildProfileScreen() {
     'break',
     'touch',
   ]);
+
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [profileError, setProfileError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfile() {
+      try {
+        await auth.authStateReady();
+        const user = auth.currentUser;
+        if (!user || user.isAnonymous) {
+          if (active) router.replace('/login');
+          return;
+        }
+        const snapshot = await getDoc(doc(db, 'users', user.uid, 'children', 'child_001'));
+        if (!active) return;
+        if (!snapshot.exists()) {
+          setMode('calm');
+          return;
+        }
+        const data = snapshot.data();
+        setChildName(typeof data.name === 'string' ? data.name : '');
+        setNotes(typeof data.notes === 'string' ? data.notes : '');
+        if (data.age != null) {
+          const age = String(data.age);
+          setSelectedAge(ages.includes(age) ? age : 'other');
+          setOtherAge(ages.includes(age) ? '' : age);
+        }
+        if (stages.includes(data.stage)) setSelectedStage(data.stage);
+        if (Array.isArray(data.sensitivities)) setSensitivities(data.sensitivities.filter((id: string) => sensoryOptions.some(item => item.id === id)));
+        if (Array.isArray(data.learningMethods)) setLearningMethods(data.learningMethods.filter((id: string) => learningOptions.some(item => item.id === id)));
+        if (Array.isArray(data.interests)) setSelectedInterests(data.interests.filter((id: string) => interests.some(item => item.id === id)));
+        if (Array.isArray(data.preferences)) setSelectedPreferences(data.preferences.filter((id: string) => preferences.some(item => item.id === id)));
+        if (typeof data.adaptiveLearning === 'boolean') setAdaptiveLearning(data.adaptiveLearning);
+        if (['slow', 'normal', 'fast'].includes(data.responseSpeed)) setResponseSpeed(data.responseSpeed);
+        if (['gradual', 'balanced', 'quick'].includes(data.learningPace)) setLearningPace(data.learningPace);
+        setMode(data.displayMode === 'contrast' ? 'contrast' : 'calm');
+      } catch (error) {
+        console.error('Profile loading error:', error);
+        if (active) {
+          setProfileError(true);
+          Alert.alert('تنبيه', 'تعذر استرجاع بيانات الطفل. ارجع وافتح الملف مرة أخرى.');
+        }
+      } finally {
+        if (active) setLoadingProfile(false);
+      }
+    }
+    loadProfile();
+    return () => { active = false; };
+  }, []);
+
+
+  const handleContinue = async () => {
+    if (savingRef.current || loadingProfile || profileError) return;
+
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) {
+      Alert.alert('تنبيه', 'يرجى تسجيل الدخول بحساب ولي الأمر أولاً');
+      return;
+    }
+
+    if (!childName.trim()) {
+      Alert.alert('تنبيه', 'فضلاً اكتب اسم الطفل أولاً');
+      return;
+    }
+
+    const age = Number(selectedAge === 'other' ? otherAge : selectedAge);
+    if (!Number.isInteger(age) || age < 1 || age > 99) {
+      Alert.alert('تنبيه', 'فضلاً أدخل عمرًا صحيحًا');
+      return;
+    }
+
+    savingRef.current = true;
+    setSaving(true);
+
+    try {
+      await setDoc(doc(db, 'users', user.uid), {
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+
+      await setDoc(
+        doc(db, 'users', user.uid, 'children', 'child_001'),
+        {
+          name: childName.trim(),
+          age,
+          stage: selectedStage,
+          notes: notes.trim(),
+          sensitivities,
+          displayMode: mode,
+          learningMethods,
+          interests: selectedInterests,
+          adaptiveLearning,
+          responseSpeed,
+          learningPace,
+          preferences: selectedPreferences,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+      router.push('/explore');
+    } catch {
+      Alert.alert(
+        'تعذر الحفظ',
+        'تحقق من الاتصال بالإنترنت وصلاحيات قاعدة البيانات ثم حاول مرة أخرى.'
+      );
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
 
   const toggleItem = (
     id: string,
@@ -211,6 +327,7 @@ export default function ChildProfileScreen() {
         </View>
 
         <View
+          pointerEvents={loadingProfile || saving ? 'none' : 'auto'}
           style={[
             styles.card,
             {
@@ -731,22 +848,13 @@ export default function ChildProfileScreen() {
                 shadowColor: theme.button,
               },
             ]}
-            onPress={() => {
-              if (!childName.trim()) {
-                alert('فضلاً اكتبي اسم الطفل أولاً');
-                return;
-              }
-
-              if (selectedAge === 'other' && !otherAge.trim()) {
-                alert('فضلاً اكتبي عمر الطفل');
-                return;
-              }
-
-              router.push('/explore');
-            }}
+            onPress={handleContinue}
+            disabled={saving || loadingProfile || profileError}
             activeOpacity={0.85}
           >
-            <Text style={styles.buttonText}>متابعة ←</Text>
+            <Text style={styles.buttonText}>
+              {loadingProfile ? 'جارٍ استرجاع البيانات...' : profileError ? 'تعذر استرجاع البيانات' : saving ? 'جارٍ حفظ البيانات...' : 'متابعة ←'}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
