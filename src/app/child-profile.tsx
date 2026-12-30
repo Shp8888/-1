@@ -147,7 +147,7 @@ export default function ChildProfileScreen() {
     }
     loadProfile();
     return () => { active = false; };
-  }, []);
+  }, [setMode]);
 
 
   const handleContinue = async () => {

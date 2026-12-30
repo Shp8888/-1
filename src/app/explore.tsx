@@ -144,7 +144,7 @@ export default function ExploreScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [previousSubjects, setMode]);
 
   const toggleSubject = (id: string) => {
     if (loadingProfile || saving) return;

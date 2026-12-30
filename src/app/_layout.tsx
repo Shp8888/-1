@@ -13,6 +13,9 @@ export default function RootLayout() {
         <Stack.Screen name="explore" />
         <Stack.Screen name="home" />
         <Stack.Screen name="subject" />
+        <Stack.Screen name="activity" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="break" />
+        <Stack.Screen name="progress" />
       </Stack>
     </ThemeProvider>
   );

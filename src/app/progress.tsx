@@ -1,13 +1,15 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
     Image,
-    SafeAreaView,
     ScrollView,
     StyleSheet,
     Text,
+    TouchableOpacity,
     View,
 } from 'react-native';
 
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
 import { getResults } from '../getResults';
 
@@ -99,22 +101,28 @@ export default function ProgressScreen() {
         showsVerticalScrollIndicator={false}
       >
 
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.dismissTo('/home')} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
+          <Text style={{ color: '#354C78', fontWeight: '700' }}>→ الرئيسية</Text>
+        </TouchableOpacity>
+
         <Image
           source={require('../../assets/logo.png')}
           style={styles.logoImage}
           resizeMode="contain"
         />
 
-        <View style={styles.successCircle}>
-          <Text style={styles.successIcon}>✓</Text>
-        </View>
+        {results && (
+          <View style={styles.successCircle}>
+            <Text style={styles.successIcon}>✓</Text>
+          </View>
+        )}
 
         <Text style={styles.title}>
-          أحسنت! انتهت رحلة التعلم
+          {results ? 'أحسنت! انتهت رحلة التعلم' : 'متابعة التقدم'}
         </Text>
 
         <Text style={styles.subtitle}>
-          إليك ملخص أداء طفلك في هذه الجلسة
+          {results ? 'إليك ملخص أداء طفلك في أحدث جلسة' : 'تظهر النتائج هنا بعد إكمال الأنشطة'}
         </Text>
 
         {loading && (

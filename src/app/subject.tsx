@@ -49,7 +49,15 @@ export default function SubjectScreen() {
     ? theme.button
     : subjectAccents[id || ''] || '#3676C9';
 
-  const lessons = [
+  const isMath = id === 'math';
+  const lessons = isMath ? [
+    {
+      number: 'نشاط تفاعلي',
+      title: 'العد بالتفاحات',
+      description: 'عدّ التفاحات واختر العدد، وانتقل للسحب والإفلات عند الحاجة.',
+      icon: '🍎',
+    },
+  ] : [
     {
       number: 'الدرس الأول',
       title: 'التعرّف على الأساسيات',
@@ -115,7 +123,7 @@ export default function SubjectScreen() {
           </Text>
 
           <Text style={[styles.lessonCount, { color: theme.secondaryText }]}>
-            2 دروس
+            {isMath ? 'نشاط واحد' : 'غير متاح حاليًا'}
           </Text>
         </View>
 
@@ -130,6 +138,8 @@ export default function SubjectScreen() {
               },
             ]}
             activeOpacity={0.85}
+            disabled={!isMath}
+            onPress={() => router.push('/activity')}
           >
             <View style={[styles.lessonIcon, { backgroundColor: color }]}>
               <Text style={styles.lessonEmoji}>{lesson.icon}</Text>
@@ -154,7 +164,7 @@ export default function SubjectScreen() {
               </Text>
             </View>
 
-            <Text style={[styles.arrow, { color: accent }]}>←</Text>
+            <Text style={[styles.arrow, { color: accent }]}>{isMath ? '←' : 'قريبًا'}</Text>
           </TouchableOpacity>
         ))}
 

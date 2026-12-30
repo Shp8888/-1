@@ -10,6 +10,7 @@ import { auth, db } from '../firebase';
 import { getResults } from '../getResults';
 
 import {
+  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -193,7 +194,7 @@ export default function HomeScreen() {
       return () => {
         active = false;
       };
-    }, [])
+    }, [setMode])
   );
 
   const selectedSubjects = subjects.filter((subject) =>
@@ -220,6 +221,19 @@ export default function HomeScreen() {
     });
   };
 
+  const openActivities = () => {
+    if (loading) return;
+    if (!selectedIds.includes('math')) {
+      Alert.alert(
+        'الأنشطة التعليمية',
+        'اختاري الرياضيات والعد من المواد التعليمية لبدء نشاط التفاحات.',
+        [{ text: 'إلغاء', style: 'cancel' }, { text: 'اختيار المواد', onPress: handleEditSubjects }]
+      );
+      return;
+    }
+    router.push('/activity');
+  };
+
   const handleQuickLink = (id: string) => {
     if (id === 'profile') {
       router.push('/child-profile');
@@ -231,15 +245,19 @@ export default function HomeScreen() {
       router.push('/progress');
 
     } else if (id === 'activities') {
-      setActiveTab('activities');
+      openActivities();
     }
   };
 
   const handleTab = (id: string) => {
-    setActiveTab(id);
+    if (id === 'home') setActiveTab('home');
 
     if (id === 'reports') {
       router.push('/progress');
+    }
+
+    if (id === 'activities') {
+      openActivities();
     }
 
     if (id === 'settings') {

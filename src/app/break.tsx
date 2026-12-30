@@ -10,29 +10,28 @@ import {
 
 export default function BreakScreen() {
   const [seconds, setSeconds] = useState(30);
-  const [finished, setFinished] = useState(false);
+  const finished = seconds === 0;
   const router = useRouter();
 
   useEffect(() => {
+    const deadline = Date.now() + 30_000;
     const timer = setInterval(() => {
-      setSeconds((previous) => {
-        if (previous <= 1) {
-          clearInterval(timer);
-          setFinished(true);
-
-          if (router.canGoBack()) {
-            setTimeout(() => router.back(), 1000);
-          }
-
-          return 0;
-        }
-
-        return previous - 1;
-      });
-    }, 1000);
-
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setSeconds(remaining);
+      if (remaining === 0) clearInterval(timer);
+    }, 250);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!finished) return;
+    const timeout = setTimeout(() => {
+      if (router.canGoBack()) router.back();
+      else router.replace('/home');
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [finished, router]);
+
 
   return (
     <SafeAreaView style={styles.container}>
